@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="theme-color" content="#1B2A41">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Agencia de Detectives Matemáticos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Archivo+Black&family=Courier+Prime:wght@400;700&display=swap');
+
+  :root{
+    --navy:#1B2A41;
+    --navy-deep:#101a2b;
+    --cork:#C8A165;
+    --manila:#F2E6C9;
+    --manila-dark:#E3D2A6;
+    --string:#B5402E;
+    --ink:#2A2620;
+    --mint:#3E8E5A;
+    --mint-bg:#DCEFE1;
+    --fail:#B5402E;
+    --fail-bg:#F6DCD7;
+    --gold:#C9962C;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:'Courier Prime', monospace;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.04), transparent 40%),
+      var(--navy);
+    color:var(--manila);
+    min-height:100vh;
+    overflow-x:hidden;
+    width:100%;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 14px 60px;width:100%;}
+
+  /* HEADER */
+  header.app{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 18px;
+    background:var(--navy-deep);
+    border:2px solid var(--cork);
+    border-radius:6px;
+    margin-bottom:16px;
+    position:relative;
+    overflow:hidden;
+    flex-wrap:wrap;
+  }
+  header.app::before{
+    content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(45deg, rgba(200,161,101,0.04) 0 2px, transparent 2px 14px);
+    pointer-events:none;
+  }
+  .badge-icon{
+    width:48px;height:48px;border-radius:50%;
+    background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Archivo Black', sans-serif;font-size:20px;color:var(--navy-deep);
+    border:3px solid var(--manila);
+    flex-shrink:0;
+  }
+  header.app h1{
+    font-family:'Special Elite', monospace;
+    margin:0;font-size:clamp(1.05rem,4.5vw,1.5rem);letter-spacing:0.3px;color:var(--manila);
+    line-height:1.25;
+  }
+  header.app p{margin:2px 0 0;font-size:0.78rem;color:var(--cork);}
+  .agent-stats{margin-left:auto;text-align:right;font-size:0.78rem;color:var(--cork);}
+  .agent-stats b{color:var(--gold);font-size:1rem;}
+
+  /* NAV - case files */
+  nav.cases{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(110px,1fr));
+    gap:8px;margin-bottom:20px;
+  }
+  .case-tab{
+    background:var(--manila);
+    color:var(--ink);
+    border:none;
+    border-radius:4px 4px 0 0;
+    padding:12px 6px 10px;
+    font-family:'Special Elite',monospace;
+    font-size:0.74rem;
+    line-height:1.25;
+    cursor:pointer;
+    text-align:center;
+    position:relative;
+    box-shadow:0 3px 0 var(--manila-dark);
+    transition:transform .15s ease;
+    min-height:48px;
+    word-break:break-word;
+  }
+  .case-tab .num{display:block;font-family:'Archivo Black',sans-serif;font-size:1.1rem;color:var(--string);}
+  .case-tab.active{background:var(--gold);transform:translateY(-4px);box-shadow:0 5px 0 #8a6a1e;}
+  .case-tab.locked{opacity:0.45;cursor:not-allowed;}
+  .case-tab .stars{font-size:0.68rem;color:var(--mint);display:block;margin-top:2px;}
+  .case-tab:not(.locked):hover{transform:translateY(-2px);}
+
+  /* FOLDER PANEL */
+  .folder{
+    background:var(--manila);
+    color:var(--ink);
+    border-radius:4px;
+    padding:26px 26px 30px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    position:relative;
+  }
+  .folder::before{
+    content:"";position:absolute;top:0;left:24px;right:24px;height:6px;
+    background:var(--string);border-radius:0 0 3px 3px;
+  }
+  .stamp{
+    position:absolute;top:18px;right:22px;
+    border:3px solid var(--string);color:var(--string);
+    font-family:'Special Elite',monospace;
+    padding:4px 10px;border-radius:4px;
+    transform:rotate(8deg);
+    font-size:0.75rem;font-weight:bold;
+    opacity:0.85;
+  }
+  .clue-title{
+    font-family:'Special Elite',monospace;
+    font-size:1.3rem;border-bottom:2px dashed var(--ink);padding-bottom:8px;margin:0 0 14px;
+  }
+  .clue-box{
+    background:#fff8e8;border-left:5px solid var(--gold);padding:14px 16px;border-radius:0 6px 6px 0;
+    margin-bottom:18px;line-height:1.55;font-size:0.95rem;
+  }
+  .clue-box .example{margin-top:10px;background:var(--mint-bg);padding:10px 12px;border-radius:6px;font-size:0.88rem;}
+  .clue-box code, .formula{
+    display:inline-block;background:var(--navy-deep);color:var(--manila);
+    padding:4px 10px;border-radius:4px;font-family:'Courier Prime';margin:4px 0;
+  }
+
+  /* PROBLEM CARD */
+  .case-card{
+    background:#fffdf6;
+    border:2px solid var(--ink);
+    border-radius:8px;
+    padding:20px;
+    margin-top:6px;
+  }
+  .progress-track{
+    display:flex;gap:6px;margin-bottom:14px;
+  }
+  .progress-track span{
+    flex:1;height:8px;border-radius:4px;background:var(--manila-dark);
+  }
+  .progress-track span.done{background:var(--mint);}
+  .progress-track span.fail{background:var(--fail);}
+  .progress-track span.current{background:var(--gold);}
+
+  .problem-text{font-size:1.02rem;line-height:1.6;margin-bottom:16px;}
+  .problem-text b{color:var(--string);}
+
+  .type-choice{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+  .type-choice button{
+    flex:1;min-width:130px;
+    padding:10px;border-radius:6px;border:2px solid var(--ink);
+    background:var(--manila);font-family:'Courier Prime';font-weight:bold;cursor:pointer;font-size:0.85rem;
+  }
+  .type-choice button.picked{background:var(--gold);}
+  .type-choice button:disabled{cursor:default;}
+  .type-choice button.right-ans{background:var(--mint);color:#fff;border-color:var(--mint);}
+  .type-choice button.wrong-ans{background:var(--fail);color:#fff;border-color:var(--fail);}
+
+  .answer-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+  .answer-row label{font-size:0.85rem;font-weight:bold;}
+  .answer-row input{
+    width:140px;padding:10px;font-size:1rem;border:2px solid var(--ink);border-radius:6px;
+    font-family:'Courier Prime';background:#fff;
+  }
+  .answer-row .unit{font-size:0.85rem;color:#555;}
+
+  .btn{
+    font-family:'Special Elite',monospace;
+    background:var(--navy-deep);color:var(--manila);
+    border:none;padding:11px 20px;border-radius:6px;cursor:pointer;font-size:0.9rem;
+    letter-spacing:0.5px;
+  }
+  .btn:hover{background:#0a121f;}
+  .btn.secondary{background:transparent;color:var(--ink);border:2px solid var(--ink);}
+  .btn:disabled{opacity:0.4;cursor:default;}
+
+  .feedback{
+    margin-top:16px;padding:14px 16px;border-radius:8px;font-size:0.92rem;line-height:1.55;display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.ok{background:var(--mint-bg);border:2px solid var(--mint);}
+  .feedback.bad{background:var(--fail-bg);border:2px solid var(--fail);}
+  .feedback .steps{margin-top:8px;background:rgba(0,0,0,0.04);padding:10px;border-radius:6px;white-space:pre-line;font-size:0.86rem;}
+
+  .actions-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+
+  .case-result{
+    text-align:center;padding:30px 20px;
+  }
+  .case-result .big-star{font-size:3rem;}
+  .case-result h2{font-family:'Special Elite';color:var(--ink);}
+
+  footer.hud{
+    margin-top:18px;display:flex;justify-content:space-between;align-items:center;
+    color:var(--cork);font-size:0.78rem;
+  }
+
+  .lock-msg{font-size:0.78rem;color:var(--manila);opacity:0.7;text-align:center;margin-top:-8px;margin-bottom:16px;}
+
+  /* INTRO */
+  .intro{text-align:center;padding:10px 10px 4px;}
+  .intro h2{font-family:'Special Elite';font-size:1.4rem;}
+  .intro p{max-width:560px;margin:8px auto;line-height:1.6;font-size:0.95rem;}
+  .intro .start-btn{margin-top:14px;}
+
+  /* CERTIFICATE */
+  .certificate{
+    border:6px double var(--gold);
+    padding:34px 24px;text-align:center;background:#fffdf6;border-radius:10px;
+  }
+  .certificate h2{font-family:'Special Elite';font-size:1.6rem;color:var(--string);margin-bottom:4px;}
+  .certificate .name-line{font-size:1.3rem;margin:16px 0;font-weight:bold;border-bottom:2px solid var(--ink);display:inline-block;padding:0 30px 4px;}
+  .certificate .seal{font-size:2.4rem;margin-top:10px;}
+
+  @media (max-width:720px){
+    nav.cases{grid-template-columns:repeat(3,1fr);}
+    .agent-stats{display:none;}
+    .folder{padding:18px 14px 22px;}
+    .case-card{padding:14px;}
+    .clue-title{font-size:1.1rem;}
+    .stamp{font-size:0.62rem;padding:3px 7px;top:10px;right:10px;}
+    .answer-row{flex-direction:column;align-items:stretch;}
+    .answer-row input{width:100%;font-size:16px;}
+    .type-choice button{min-width:100%;}
+    .btn{width:100%;padding:13px 16px;font-size:0.95rem;}
+    .actions-row{flex-direction:column;}
+    .actions-row .btn{width:100%;}
+    header.app h1{width:calc(100% - 64px);}
+  }
+  @media (max-width:380px){
+    nav.cases{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div class="badge-icon">🔎</div>
+    <div>
+      <h1>Agencia de Detectives Matemáticos</h1>
+      <p>Expediente activo: Proporciones y Porcentajes</p>
+    </div>
+    <div class="agent-stats">
+      Puntos del agente<br><b id="hud-points">0</b>
+    </div>
+  </header>
+
+  <nav class="cases" id="caseNav"></nav>
+
+  <main class="folder" id="folder"></main>
+
+  <footer class="hud">
+    <span id="footMsg">Toca un expediente para empezar la investigación.</span>
+    <span id="resetWrap"><button class="btn secondary" id="resetBtn" style="font-size:0.7rem;padding:6px 10px;">Reiniciar progreso</button></span>
+  </footer>
+</div>
+
+<script>
+/* ============== UTILIDADES ============== */
+function ri(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function pick(arr){return arr[ri(0,arr.length-1)];}
+function fmt(n){
+  if(Math.abs(n-Math.round(n))<0.001) return Math.round(n).toString();
+  return (Math.round(n*100)/100).toString();
+}
+
+/* ============== ESTADO ============== */
+const CASES = [
+  {id:'directa', label:'Caso 1', name:'Proporción Directa', icon:'1', need:4},
+  {id:'inversa', label:'Caso 2', name:'Proporción Inversa', icon:'2', need:4},
+  {id:'compuesta', label:'Caso 3', name:'Regla de Tres Compuesta', icon:'3', need:4},
+  {id:'porcentaje', label:'Caso 4', name:'Porcentajes', icon:'4', need:4},
+  {id:'final', label:'Final', name:'Juicio Final', icon:'★', need:6},
+];
+
+let state = {
+  points:0,
+  progress:{ directa:{stars:0,done:false}, inversa:{stars:0,done:false}, compuesta:{stars:0,done:false}, porcentaje:{stars:0,done:false}, final:{stars:0,done:false} }
+};
+
+let session = null; // current case run
+let currentCase = null;
+
+/* ============== PERSISTENCIA ============== */
+async function loadState(){
+  try{
+    const r = await window.storage.get('detective-progress', false);
+    if(r && r.value){ state = JSON.parse(r.value); }
+  }catch(e){ /* sin datos previos todavía */ }
+  render();
+}
+async function saveState(){
+  try{ await window.storage.set('detective-progress', JSON.stringify(state), false); }catch(e){}
+}
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('¿Reiniciar todo tu progreso de detective?')) return;
+  state = {points:0, progress:{ directa:{stars:0,done:false}, inversa:{stars:0,done:false}, compuesta:{stars:0,done:false}, porcentaje:{stars:0,done:false}, final:{stars:0,done:false} }};
+  await saveState();
+  currentCase=null;
+  render();
+});
+
+/* ============== GENERADORES DE PROBLEMAS ============== */
+
+// ---- DIRECTA ----
+function genDirecta(){
+  const templates = [
+    (m)=>{
+      const B = ri(2,6), A = ri(2,10), C = B*m;
+      return {
+        text:`Una receta usa <b>${A} tazas de harina</b> para preparar <b>${B} panqueques</b>. Si quieres preparar <b>${C} panqueques</b>, ¿cuántas tazas de harina necesitas?`,
+        a:A,b:B,c:C, ans:A*m, unit:'tazas',
+        setup:`harina/panqueques se mantiene constante:\n${A}/${B} = x/${C}\nx = (${A} × ${C}) / ${B} = ${A*m}`
+      };
+    },
+    (m)=>{
+      const B=ri(2,5), A=ri(3,9), C=B*m;
+      return {
+        text:`Un carro recorre <b>${A} km</b> con <b>${B} litros</b> de gasolina. ¿Cuántos km recorrerá con <b>${C} litros</b>?`,
+        a:A,b:B,c:C, ans:A*m, unit:'km',
+        setup:`km/litros constante:\n${A}/${B} = x/${C}\nx = (${A} × ${C}) / ${B} = ${A*m}`
+      };
+    },
+    (m)=>{
+      const B=ri(2,6), A=ri(2000,9000), C=B*m;
+      return {
+        text:`En la papelería, <b>${B} cuadernos</b> cuestan <b>$${A}</b>. ¿Cuánto cuestan <b>${C} cuadernos</b>?`,
+        a:A,b:B,c:C, ans:A*m, unit:'pesos',
+        setup:`precio/cantidad constante:\n${A}/${B} = x/${C}\nx = (${A} × ${C}) / ${B} = ${A*m}`
+      };
+    }
+  ];
+  const m = ri(2,4);
+  const t = pick(templates)(m);
+  return {...t, type:'directa'};
+}
+
+// ---- INVERSA ----
+function genInversa(){
+  const templates = [
+    (d,k)=>{
+      const A=d*k, B=ri(6,24), C=k;
+      return {
+        text:`<b>${A} obreros</b> construyen un muro en <b>${B} días</b>. Si solo trabajan <b>${C} obreros</b> (mismo ritmo cada uno), ¿en cuántos días terminarán el muro?`,
+        ans:B*d, unit:'días',
+        setup:`A más obreros, menos días (relación inversa):\n${A} × ${B} = ${C} × x\nx = (${A} × ${B}) / ${C} = ${B*d}`
+      };
+    },
+    (d,k)=>{
+      const A=d*k, B=ri(4,16), C=k;
+      return {
+        text:`Una piscina se llena con <b>${A} grifos</b> en <b>${B} horas</b>. Si se usan solo <b>${C} grifos</b>, ¿cuántas horas tardará en llenarse?`,
+        ans:B*d, unit:'horas',
+        setup:`A más grifos, menos horas (relación inversa):\n${A} × ${B} = ${C} × x\nx = (${A} × ${B}) / ${C} = ${B*d}`
+      };
+    },
+    (d,k)=>{
+      const A=d*k, B=ri(20,60), C=k;
+      return {
+        text:`Un carro a <b>${A} km/h</b> tarda <b>${B} minutos</b> en llegar a un pueblo. Si va a <b>${C} km/h</b>, ¿cuántos minutos tardará?`,
+        ans:B*d, unit:'min',
+        setup:`A más velocidad, menos tiempo (relación inversa):\n${A} × ${B} = ${C} × x\nx = (${A} × ${B}) / ${C} = ${B*d}`
+      };
+    }
+  ];
+  const d = ri(2,4), k = ri(2,5);
+  const t = pick(templates)(d,k);
+  return {...t, type:'inversa'};
+}
+
+// ---- COMPUESTA ----
+function genCompuesta(){
+  const templates = [
+    ()=>{
+      // obreros: A > D, A es múltiplo de D (menos obreros, más días)
+      const D=ri(2,6), f=ri(2,4), A=D*f, B=ri(4,12), C=ri(2,5), m2=ri(2,3), E=C*m2;
+      const ans = B*f*m2;
+      return {
+        text:`Si <b>${A} obreros</b> tardan <b>${B} días</b> en construir <b>${C} muros</b>, ¿cuántos días tardarán <b>${D} obreros</b> en construir <b>${E} muros</b> (mismo ritmo)?`,
+        ans, unit:'días',
+        relType:'obreros: inversa · muros: directa',
+        setup:`obreros vs días → inversa | muros vs días → directa\nx = ${B} × (${A}/${D}) × (${E}/${C}) = ${ans}`
+      };
+    },
+    ()=>{
+      // grifos: A es múltiplo de C (menos grifos, más horas)
+      const C=ri(2,6), f=ri(2,4), A=C*f, B=ri(1,3), D=ri(1,4);
+      const ans = B*f*D;
+      return {
+        text:`Si <b>${A} grifos</b> llenan <b>1 tanque</b> en <b>${B} hora(s)</b>, ¿cuántas horas tardarán <b>${C} grifos</b> en llenar <b>${D} tanque(s)</b>?`,
+        ans, unit:'horas',
+        relType:'grifos: inversa · tanques: directa',
+        setup:`grifos vs horas → inversa | tanques vs horas → directa\nx = ${B} × (${A}/${C}) × ${D} = ${ans}`
+      };
+    },
+    ()=>{
+      // máquinas y horas: D múltiplo de A, E múltiplo de C
+      const A=ri(2,5), g=ri(2,3), D=A*g, B=ri(10,40), C=ri(2,5), h=ri(2,3), E=C*h;
+      const ans = B*g*h;
+      return {
+        text:`<b>${A} máquinas</b> producen <b>${B} piezas</b> en <b>${C} horas</b>. ¿Cuántas piezas producirán <b>${D} máquinas</b> en <b>${E} horas</b> (mismo ritmo)?`,
+        ans, unit:'piezas',
+        relType:'máquinas: directa · horas: directa',
+        setup:`máquinas vs piezas → directa | horas vs piezas → directa\nx = ${B} × (${D}/${A}) × (${E}/${C}) = ${ans}`
+      };
+    }
+  ];
+  const t = pick(templates)();
+  return {...t, type:'compuesta'};
+}
+
+// ---- PORCENTAJES ----
+function genPorcentaje(){
+  const Ps = [5,10,15,20,25,30,40,50,60,75,80];
+  const templates = [
+    ()=>{
+      const P=pick(Ps), base=P===15?ri(2,12)*20: (100/gcdHelper(100,P))*ri(1,6);
+      const N = niceBase(P);
+      const ans = Math.round(N*P/100);
+      return {
+        text:`¿Cuánto es el <b>${P}%</b> de <b>${N}</b>?`,
+        ans, unit:'',
+        setup:`P% de N = N × P / 100\n${N} × ${P} / 100 = ${ans}`
+      };
+    },
+    ()=>{
+      const total = ri(2,10)*20;
+      const parteFactor = ri(1,9);
+      const parte = Math.round(total*parteFactor/10);
+      const ans = Math.round(parte*100/total);
+      return {
+        text:`En un salón hay <b>${total} estudiantes</b>, de los cuales <b>${parte}</b> son mujeres. ¿Qué porcentaje del salón son mujeres?`,
+        ans, unit:'%',
+        setup:`% = (parte / total) × 100\n(${parte} / ${total}) × 100 = ${ans}%`
+      };
+    },
+    ()=>{
+      const P = pick(Ps);
+      const N = niceBase(P);
+      const M = Math.round(N*P/100);
+      return {
+        text:`El <b>${P}%</b> de un número es <b>${M}</b>. ¿Cuál es ese número?`,
+        ans:N, unit:'',
+        setup:`Si P% de x = M → x = M × 100 / P\n${M} × 100 / ${P} = ${N}`
+      };
+    },
+    ()=>{
+      const P = pick(Ps.filter(p=>p<=50));
+      const N = niceBase(P) * 10;
+      const ans = Math.round(N - N*P/100);
+      return {
+        text:`Una camiseta cuesta <b>$${N}</b> y tiene un descuento del <b>${P}%</b>. ¿Cuánto pagas por ella?`,
+        ans, unit:'pesos',
+        setup:`Precio final = N − N×P/100\n${N} − (${N}×${P}/100) = ${ans}`
+      };
+    }
+  ];
+  function gcdHelper(a,b){return b===0?a:gcdHelper(b,a%b);}
+  function niceBase(P){
+    // genera un número que produzca resultado entero con ese porcentaje
+    const denom = 100/gcdHelper(100,P);
+    return denom*ri(1,8);
+  }
+  const t = pick(templates)();
+  return {...t, type:'porcentaje'};
+}
+
+const GENERATORS = {directa:genDirecta, inversa:genInversa, compuesta:genCompuesta, porcentaje:genPorcentaje};
+const TYPE_LABEL = {directa:'Directa', inversa:'Inversa', compuesta:'Compuesta', porcentaje:'Porcentaje'};
+
+/* ============== RENDER NAV ============== */
+function render(){
+  document.getElementById('hud-points').textContent = state.points;
+  const nav = document.getElementById('caseNav');
+  nav.innerHTML = '';
+  CASES.forEach((c,idx)=>{
+    const locked = idx>0 && idx<4 ? false : (idx===4 ? !(CASES.slice(0,4).every(cc=>state.progress[cc.id].done)) : false);
+    const btn = document.createElement('button');
+    btn.className = 'case-tab' + (currentCase===c.id?' active':'') + (locked?' locked':'');
+    const stars = state.progress[c.id].stars;
+    btn.innerHTML = `<span class="num">${c.icon}</span>${c.name}<span class="stars">${'★'.repeat(stars)}${'☆'.repeat(c.need-stars)}</span>`;
+    if(!locked){
+      btn.addEventListener('click', ()=>{ currentCase=c.id; startCase(c.id); render(); });
+    }
+    nav.appendChild(btn);
+  });
+  if(!currentCase){
+    renderIntro();
+  }
+}
+
+function renderIntro(){
+  const f = document.getElementById('folder');
+  f.innerHTML = `
+    <div class="intro">
+      <div class="stamp">CASO ABIERTO</div>
+      <h2>📁 Bienvenido(a), nuevo agente</h2>
+      <p>La Agencia necesita tu ayuda para resolver 4 casos numéricos: <b>proporción directa</b>, <b>proporción inversa</b>, <b>regla de tres compuesta</b> y <b>porcentajes</b>. Cada caso tiene pistas, ejemplos y pruebas. Resuelve bien para ganar estrellas ⭐ y desbloquear el <b>Juicio Final</b>, donde sustentarás todo lo aprendido para obtener tu credencial de detective.</p>
+      <p>Elige un expediente arriba para comenzar.</p>
+    </div>
+  `;
+}
+
+/* ============== LÓGICA DE CASO ============== */
+function startCase(id){
+  if(id==='final'){ startFinal(); return; }
+  session = { id, idx:0, correct:0, total: CASES.find(c=>c.id===id).need, queue: [] };
+  for(let i=0;i<session.total;i++) session.queue.push(GENERATORS[id]());
+  renderProblem();
+}
+
+function caseTitle(id){
+  const c = CASES.find(x=>x.id===id);
+  return c.name;
+}
+
+function clueContent(id){
+  const clues = {
+    directa: `<div class="clue-box">
+      En la <b>proporción directa</b>, si una cantidad aumenta, la otra también aumenta en la misma proporción (y si una disminuye, la otra también disminuye).
+      <div class="formula">a/b = c/x</div>
+      <div class="example"><b>Ejemplo:</b> Si 3 lápices cuestan $900, ¿cuánto cuestan 6 lápices? Como 6 es el doble de 3, el precio también se duplica: $1800.</div>
+    </div>`,
+    inversa: `<div class="clue-box">
+      En la <b>proporción inversa</b>, si una cantidad aumenta, la otra <b>disminuye</b> (y viceversa). El producto de los pares se mantiene igual.
+      <div class="formula">a × b = c × x</div>
+      <div class="example"><b>Ejemplo:</b> Si 2 pintores pintan una casa en 8 días, 4 pintores (el doble) la pintarán en la mitad de tiempo: 4 días.</div>
+    </div>`,
+    compuesta: `<div class="clue-box">
+      La <b>regla de tres compuesta</b> relaciona <b>tres o más cantidades</b>. Por cada magnitud debes decidir si se relaciona de forma <b>directa</b> o <b>inversa</b> con lo que buscas, y combinar las razones.
+      <div class="formula">x = base × (razón 1) × (razón 2)</div>
+      <div class="example"><b>Ejemplo:</b> 2 obreros hacen 1 muro en 6 días. Más obreros → menos días (inversa). Más muros → más días (directa). Así se combinan ambas razones.</div>
+    </div>`,
+    porcentaje: `<div class="clue-box">
+      El <b>porcentaje</b> es una forma de comparar con base 100. "P%" significa "P de cada 100".
+      <div class="formula">P% de N = N × P / 100</div>
+      <div class="example"><b>Ejemplo:</b> el 20% de 50 es 50 × 20 / 100 = 10. También puedes despejar para hallar el total o el porcentaje mismo.</div>
+    </div>`
+  };
+  return clues[id] || '';
+}
+
+function renderProblem(){
+  const f = document.getElementById('folder');
+  const p = session.queue[session.idx];
+  const trackHtml = session.queue.map((q,i)=>{
+    let cls='';
+    if(i<session.idx) cls = (session.results && session.results[i]) ? 'done':'fail';
+    if(i===session.idx) cls='current';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+
+  let typeChoiceHtml = '';
+  if(session.id!=='final' && p.type!=='porcentaje'){
+    typeChoiceHtml = `
+      <div class="type-choice" id="typeChoice">
+        <button data-t="directa">Proporción Directa</button>
+        <button data-t="inversa">Proporción Inversa</button>
+      </div>`;
+  } else if(session.id==='final'){
+    typeChoiceHtml = `
+      <div class="type-choice" id="typeChoice">
+        <button data-t="directa">Directa</button>
+        <button data-t="inversa">Inversa</button>
+        <button data-t="compuesta">Compuesta</button>
+        <button data-t="porcentaje">Porcentaje</button>
+      </div>`;
+  }
+
+  f.innerHTML = `
+    <div class="stamp">${session.id==='final'?'JUICIO FINAL':'EN INVESTIGACIÓN'}</div>
+    <h2 class="clue-title">📁 ${session.id==='final'?'Juicio Final — Sustentación':caseTitle(session.id)} — Pista ${session.idx+1} de ${session.total}</h2>
+    ${session.id!=='final' ? clueContent(session.id) : `<div class="clue-box">Resuelve cada caso mezclado. Primero identifica el <b>tipo</b> de relación y luego calcula la respuesta. Esto demuestra que dominas el tema completo.</div>`}
+    <div class="case-card">
+      <div class="progress-track">${trackHtml}</div>
+      <div class="problem-text">${p.text}</div>
+      ${typeChoiceHtml}
+      <div class="answer-row">
+        <label>Tu respuesta:</label>
+        <input type="number" id="ansInput" step="any" inputmode="decimal" autocomplete="off" placeholder="número">
+        <span class="unit">${p.unit||''}</span>
+      </div>
+      <div class="actions-row">
+        <button class="btn" id="checkBtn">Resolver caso</button>
+        <button class="btn secondary" id="hintBtn">💡 Pista extra</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  `;
+
+  let chosenType = null;
+  const tc = document.getElementById('typeChoice');
+  if(tc){
+    tc.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        tc.querySelectorAll('button').forEach(x=>x.classList.remove('picked'));
+        b.classList.add('picked');
+        chosenType = b.dataset.t;
+      });
+    });
+  }
+
+  document.getElementById('hintBtn').addEventListener('click', ()=>{
+    const fb = document.getElementById('feedback');
+    fb.className='feedback show ok';
+    fb.innerHTML = `<b>Pista:</b> ${p.setup.split('\n')[0]}`;
+  });
+
+  document.getElementById('checkBtn').addEventListener('click', ()=>{
+    const val = parseFloat(document.getElementById('ansInput').value);
+    const fb = document.getElementById('feedback');
+    const correctType = p.type;
+    let typeOk = true;
+    if(tc){
+      typeOk = chosenType === correctType;
+      tc.querySelectorAll('button').forEach(b=>{
+        b.disabled = true;
+        if(b.dataset.t===correctType) b.classList.add('right-ans');
+        else if(b.classList.contains('picked')) b.classList.add('wrong-ans');
+      });
+    }
+    const numOk = !isNaN(val) && Math.abs(val-p.ans) < 0.5;
+    const ok = numOk && typeOk;
+
+    if(!session.results) session.results=[];
+    session.results[session.idx] = ok;
+
+    if(ok){
+      fb.className='feedback show ok';
+      state.points += 10;
+      fb.innerHTML = `<b>✅ ¡Caso resuelto, detective!</b> Respuesta correcta: ${fmt(p.ans)} ${p.unit||''}.<div class="steps">${p.setup}</div>`;
+    } else {
+      fb.className='feedback show bad';
+      let msg = '<b>🔍 Aún no, sigamos investigando.</b> ';
+      if(tc && !typeOk) msg += `El tipo correcto era <b>${TYPE_LABEL[correctType]}</b>. `;
+      if(!numOk) msg += `La respuesta correcta era <b>${fmt(p.ans)} ${p.unit||''}</b>.`;
+      fb.innerHTML = msg + `<div class="steps">${p.setup}</div>`;
+    }
+    document.getElementById('checkBtn').disabled = true;
+    document.getElementById('ansInput').disabled = true;
+
+    const nextBtn = document.createElement('button');
+    nextBtn.className='btn';
+    nextBtn.style.marginTop='12px';
+    nextBtn.textContent = session.idx < session.total-1 ? 'Siguiente pista →' : 'Ver resultado del expediente';
+    nextBtn.addEventListener('click', async ()=>{
+      session.idx++;
+      if(session.idx>=session.total){
+        await finishCase();
+      } else {
+        renderProblem();
+      }
+    });
+    fb.appendChild(document.createElement('br'));
+    fb.appendChild(nextBtn);
+    saveState();
+  });
+}
+
+async function finishCase(){
+  const correctCount = session.results.filter(Boolean).length;
+  const stars = Math.min(session.total, correctCount);
+  const id = session.id;
+  if(id==='final'){
+    state.progress.final.stars = stars;
+    state.progress.final.done = stars >= Math.ceil(session.total*0.8);
+  } else {
+    if(stars > state.progress[id].stars) state.progress[id].stars = stars;
+    if(correctCount >= Math.ceil(session.total*0.7)) state.progress[id].done = true;
+  }
+  await saveState();
+
+  const f = document.getElementById('folder');
+  const passed = id==='final' ? state.progress.final.done : (correctCount >= Math.ceil(session.total*0.7));
+
+  if(id==='final' && passed){
+    f.innerHTML = `
+      <div class="certificate">
+        <div class="seal">🕵️‍♂️🏅</div>
+        <h2>Certificado de Detective Matemático</h2>
+        <p>Se certifica que el agente ha resuelto con éxito todos los casos de proporciones y porcentajes.</p>
+        <div class="name-line" contenteditable="true">Escribe tu nombre aquí</div>
+        <p>Aciertos en el Juicio Final: <b>${correctCount} / ${session.total}</b></p>
+        <p>Puntaje total acumulado: <b>${state.points}</b></p>
+        <button class="btn" onclick="location.reload()" style="margin-top:14px;">Volver a la agencia</button>
+      </div>
+    `;
+  } else {
+    f.innerHTML = `
+      <div class="case-result">
+        <div class="big-star">${passed?'🏅':'🧐'}</div>
+        <h2>${passed ? '¡Expediente resuelto!' : 'Caso aún abierto'}</h2>
+        <p>Aciertos: <b>${correctCount} / ${session.total}</b></p>
+        ${passed ? '<p>Has reunido suficientes pruebas. ¡Puedes avanzar al siguiente caso!</p>' : '<p>Necesitas más pruebas sólidas. ¡Vuelve a intentarlo, cada intento te hace mejor detective!</p>'}
+        <div class="actions-row" style="justify-content:center;">
+          <button class="btn" id="retryBtn">🔁 Reintentar caso</button>
+          <button class="btn secondary" id="backBtn">⬅ Volver a la agencia</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('retryBtn').addEventListener('click', ()=>startCase(id));
+    document.getElementById('backBtn').addEventListener('click', ()=>{ currentCase=null; render(); });
+  }
+  render();
+}
+
+function startFinal(){
+  session = { id:'final', idx:0, correct:0, total:6, queue: [] };
+  const order = ['directa','inversa','compuesta','porcentaje','directa','compuesta'];
+  // shuffle order a bit while keeping coverage
+  const shuffled = order.sort(()=>Math.random()-0.5);
+  shuffled.forEach(t=>session.queue.push(GENERATORS[t]()));
+  renderProblem();
+}
+
+loadState();
+</script>
+</body>
+</html>
